@@ -82,10 +82,10 @@ class EmployeeManager:
                 ''')
                 
                 conn.commit()
-                print("✅ Database initialized successfully")
+                print(" Database initialized successfully")
                 
         except sqlite3.Error as e:
-            print(f"❌ Database initialization error: {e}")
+            print(f"Database initialization error: {e}")
     
     def add_employee(self, employee: Employee) -> bool:
         """Add a new employee to the database"""
@@ -100,11 +100,11 @@ class EmployeeManager:
                       employee.salary, employee.hire_date, employee.email, employee.phone))
                 
                 conn.commit()
-                print(f"✅ Employee '{employee.name}' added successfully")
+                print(f" Employee '{employee.name}' added successfully")
                 return True
                 
         except sqlite3.Error as e:
-            print(f"❌ Error adding employee: {e}")
+            print(f" Error adding employee: {e}")
             return False
     
     def get_employee(self, employee_id: int) -> Optional[Employee]:
@@ -130,7 +130,7 @@ class EmployeeManager:
                 return None
                 
         except sqlite3.Error as e:
-            print(f"❌ Error getting employee: {e}")
+            print(f" Error getting employee: {e}")
             return None
     
     def get_all_employees(self) -> List[Employee]:
@@ -157,7 +157,7 @@ class EmployeeManager:
                     employees.append(employee)
                     
         except sqlite3.Error as e:
-            print(f"❌ Error getting employees: {e}")
+            print(f" Error getting employees: {e}")
         
         return employees
     
@@ -178,14 +178,14 @@ class EmployeeManager:
                 
                 if cursor.rowcount > 0:
                     conn.commit()
-                    print(f"✅ Employee '{employee.name}' updated successfully")
+                    print(f"Employee '{employee.name}' updated successfully")
                     return True
                 else:
-                    print(f"❌ Employee with ID {employee.employee_id} not found")
+                    print(f" Employee with ID {employee.employee_id} not found")
                     return False
                     
         except sqlite3.Error as e:
-            print(f"❌ Error updating employee: {e}")
+            print(f" Error updating employee: {e}")
             return False
     
     def delete_employee(self, employee_id: int) -> bool:
@@ -198,14 +198,14 @@ class EmployeeManager:
                 
                 if cursor.rowcount > 0:
                     conn.commit()
-                    print(f"✅ Employee with ID {employee_id} deleted successfully")
+                    print(f" Employee with ID {employee_id} deleted successfully")
                     return True
                 else:
-                    print(f"❌ Employee with ID {employee_id} not found")
+                    print(f" Employee with ID {employee_id} not found")
                     return False
                     
         except sqlite3.Error as e:
-            print(f"❌ Error deleting employee: {e}")
+            print(f" Error deleting employee: {e}")
             return False
     
     def search_employees(self, search_term: str) -> List[Employee]:
@@ -238,7 +238,7 @@ class EmployeeManager:
                     employees.append(employee)
                     
         except sqlite3.Error as e:
-            print(f"❌ Error searching employees: {e}")
+            print(f" Error searching employees: {e}")
         
         return employees
     
@@ -266,7 +266,7 @@ class EmployeeManager:
                     employees.append(employee)
                     
         except sqlite3.Error as e:
-            print(f"❌ Error getting employees by department: {e}")
+            print(f" Error getting employees by department: {e}")
         
         return employees
     
@@ -300,7 +300,7 @@ class EmployeeManager:
                     }
                     
         except sqlite3.Error as e:
-            print(f"❌ Error getting department statistics: {e}")
+            print(f" Error getting department statistics: {e}")
         
         return stats
     
@@ -320,14 +320,14 @@ class EmployeeManager:
                     for employee in employees:
                         writer.writerow(employee.to_dict())
                     
-                    print(f"✅ Exported {len(employees)} employees to {filename}")
+                    print(f" Exported {len(employees)} employees to {filename}")
                     return True
                 else:
-                    print("❌ No employees to export")
+                    print(" No employees to export")
                     return False
                     
         except Exception as e:
-            print(f"❌ Error exporting to CSV: {e}")
+            print(f" Error exporting to CSV: {e}")
             return False
     
     def import_employees_from_csv(self, filename: str) -> int:
@@ -353,9 +353,9 @@ class EmployeeManager:
                     if self.add_employee(employee):
                         imported_count += 1
                 
-                print(f"✅ Imported {imported_count} employees from {filename}")
+                print(f" Imported {imported_count} employees from {filename}")
                 
         except Exception as e:
-            print(f"❌ Error importing from CSV: {e}")
+            print(f" Error importing from CSV: {e}")
         
         return imported_count
