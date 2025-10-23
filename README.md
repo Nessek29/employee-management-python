@@ -2,7 +2,7 @@
 
 A comprehensive Python-based employee management system with SQLite database integration. This CLI application demonstrates professional Python development practices, database operations, and data processing capabilities.
 
-## 🚀 Features
+##  Features
 
 - **Complete CRUD Operations** - Create, Read, Update, Delete employees
 - **Advanced Search** - Search by name, position, or department
@@ -67,7 +67,7 @@ A comprehensive Python-based employee management system with SQLite database int
    python main.py
    ```
 
-## 📊 Sample Data
+##  Sample Data
 
 The system comes pre-loaded with sample employees:
 - John Smith - Software Developer (IT)
@@ -76,7 +76,7 @@ The system comes pre-loaded with sample employees:
 - Lisa Brown - Accountant (Finance)
 - David Lee - Software Developer (IT)
 
-## 🔧 Usage Examples
+##  Usage Examples
 
 ### Running the Application
 ```bash
@@ -101,7 +101,7 @@ employee_id,name,position,department,salary,hire_date,email,phone
 2,Sarah Johnson,Project Manager,IT,85000.0,2022-03-20,sarah.johnson@company.com,555-0102
 ```
 
-## 🏗️ Project Structure
+##  Project Structure
 
 ```
 employee-manager-python/
@@ -114,7 +114,7 @@ employee-manager-python/
 └── README.md               # This file
 ```
 
-## 🎯 Key Learning Outcomes
+##  Key Learning Outcomes
 
 This project demonstrates:
 - **Object-Oriented Programming** - Classes, inheritance, encapsulation
@@ -125,7 +125,7 @@ This project demonstrates:
 - **CLI Development** - Interactive command-line interface
 - **Professional Code Structure** - Modular design, clean architecture
 
-## 📈 Database Schema
+##  Database Schema
 
 ### Employees Table
 ```sql
@@ -153,7 +153,7 @@ CREATE TABLE departments (
 );
 ```
 
-## 🔍 Advanced Features
+##  Advanced Features
 
 ### Search Functionality
 - Case-insensitive search across multiple fields
@@ -172,7 +172,7 @@ CREATE TABLE departments (
 - Graceful error recovery
 - Transaction rollback on errors
 
-## 🚀 Future Enhancements
+##  Future Enhancements
 
 - Web-based interface (Flask/FastAPI)
 - REST API endpoints
@@ -183,7 +183,7 @@ CREATE TABLE departments (
 - Performance optimization
 - Unit testing framework
 
-## 📝 Development Notes
+##  Development Notes
 
 ### Code Quality Features
 - Type hints throughout the codebase
@@ -198,7 +198,7 @@ CREATE TABLE departments (
 - Memory optimization
 - Lazy loading for large datasets
 
-## 🎓 Educational Value
+##  Educational Value
 
 This project is perfect for demonstrating:
 - **Python Fundamentals** - Variables, functions, classes, modules
@@ -207,10 +207,10 @@ This project is perfect for demonstrating:
 - **Problem Solving** - Real-world application development
 - **User Experience** - CLI design, error handling, user feedback
 
-## 📝 License
+##  License
 
 This project is created for portfolio demonstration purposes.
 
 ---
 
-**Built with ❤️ using Python and SQLite**
+**Built with using Python and SQLite**
