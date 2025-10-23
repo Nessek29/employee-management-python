@@ -13,7 +13,7 @@ from src.employee import Employee, EmployeeManager
 def print_header():
     """Print application header"""
     print("=" * 60)
-    print("🏢 EMPLOYEE MANAGEMENT SYSTEM")
+    print(" EMPLOYEE MANAGEMENT SYSTEM")
     print("=" * 60)
     print("A comprehensive employee management solution")
     print("Built with Python and SQLite")
@@ -22,7 +22,7 @@ def print_header():
 
 def print_menu():
     """Print main menu options"""
-    print("\n📋 MAIN MENU")
+    print("\n MAIN MENU")
     print("-" * 30)
     print("1.  Add New Employee")
     print("2.  View All Employees")
@@ -39,7 +39,7 @@ def print_menu():
 
 def get_employee_input() -> Employee:
     """Get employee information from user input"""
-    print("\n📝 ADD NEW EMPLOYEE")
+    print("\n ADD NEW EMPLOYEE")
     print("-" * 30)
     
     name = input("Full Name: ").strip()
@@ -51,7 +51,7 @@ def get_employee_input() -> Employee:
             salary = float(input("Salary: $"))
             break
         except ValueError:
-            print("❌ Please enter a valid salary amount")
+            print(" Please enter a valid salary amount")
     
     hire_date = input("Hire Date (YYYY-MM-DD): ").strip()
     if not hire_date:
@@ -74,10 +74,10 @@ def get_employee_input() -> Employee:
 def display_employees(employees: list):
     """Display list of employees in a formatted table"""
     if not employees:
-        print("❌ No employees found")
+        print(" No employees found")
         return
     
-    print(f"\n📊 EMPLOYEES ({len(employees)} found)")
+    print(f"\n EMPLOYEES ({len(employees)} found)")
     print("-" * 100)
     print(f"{'ID':<5} {'Name':<20} {'Position':<15} {'Department':<15} {'Salary':<10} {'Hire Date':<12}")
     print("-" * 100)
@@ -89,10 +89,10 @@ def display_employees(employees: list):
 def display_employee_details(employee: Employee):
     """Display detailed employee information"""
     if not employee:
-        print("❌ Employee not found")
+        print(" Employee not found")
         return
     
-    print(f"\n👤 EMPLOYEE DETAILS")
+    print(f"\n EMPLOYEE DETAILS")
     print("-" * 40)
     print(f"ID: {employee.employee_id}")
     print(f"Name: {employee.name}")
@@ -107,10 +107,10 @@ def display_employee_details(employee: Employee):
 def display_department_statistics(stats: dict):
     """Display department statistics"""
     if not stats:
-        print("❌ No department statistics available")
+        print(" No department statistics available")
         return
     
-    print(f"\n📈 DEPARTMENT STATISTICS")
+    print(f"\nDEPARTMENT STATISTICS")
     print("-" * 80)
     print(f"{'Department':<20} {'Employees':<10} {'Avg Salary':<12} {'Min Salary':<12} {'Max Salary':<12}")
     print("-" * 80)
@@ -128,7 +128,7 @@ def main():
     
     # Add some sample data if database is empty
     if not manager.get_all_employees():
-        print("📝 Adding sample employees...")
+        print("Adding sample employees...")
         sample_employees = [
             Employee("John Smith", "Software Developer", "IT", 75000, "2023-01-15", "john.smith@company.com", "555-0101"),
             Employee("Sarah Johnson", "Project Manager", "IT", 85000, "2022-03-20", "sarah.johnson@company.com", "555-0102"),
@@ -147,8 +147,8 @@ def main():
             choice = input("\nEnter your choice (0-9): ").strip()
             
             if choice == "0":
-                print("\n👋 Thank you for using Employee Management System!")
-                print("Goodbye! 🚀")
+                print("\n Thank you for using Employee Management System!")
+                print("Goodbye! ")
                 break
             
             elif choice == "1":
@@ -165,7 +165,7 @@ def main():
                     employees = manager.search_employees(search_term)
                     display_employees(employees)
                 else:
-                    print("❌ Please enter a search term")
+                    print(" Please enter a search term")
             
             elif choice == "4":
                 try:
@@ -185,7 +185,7 @@ def main():
                                 new_salary = float(new_salary) if new_salary else employee.salary
                                 break
                             except ValueError:
-                                print("❌ Please enter a valid salary")
+                                print(" Please enter a valid salary")
                         
                         new_hire_date = input(f"Hire Date [{employee.hire_date}]: ").strip() or employee.hire_date
                         new_email = input(f"Email [{employee.email}]: ").strip() or employee.email
@@ -204,9 +204,9 @@ def main():
                         
                         manager.update_employee(updated_employee)
                     else:
-                        print("❌ Employee not found")
+                        print(" Employee not found")
                 except ValueError:
-                    print("❌ Please enter a valid Employee ID")
+                    print(" Please enter a valid Employee ID")
             
             elif choice == "5":
                 try:
@@ -214,15 +214,15 @@ def main():
                     employee = manager.get_employee(emp_id)
                     if employee:
                         display_employee_details(employee)
-                        confirm = input("\n⚠️  Are you sure you want to delete this employee? (yes/no): ").strip().lower()
+                        confirm = input("\n  Are you sure you want to delete this employee? (yes/no): ").strip().lower()
                         if confirm == "yes":
                             manager.delete_employee(emp_id)
                         else:
-                            print("❌ Deletion cancelled")
+                            print(" Deletion cancelled")
                     else:
-                        print("❌ Employee not found")
+                        print(" Employee not found")
                 except ValueError:
-                    print("❌ Please enter a valid Employee ID")
+                    print(" Please enter a valid Employee ID")
             
             elif choice == "6":
                 stats = manager.get_department_statistics()
@@ -238,9 +238,9 @@ def main():
                 filename = input("Enter CSV filename to import: ").strip()
                 if filename and os.path.exists(filename):
                     imported = manager.import_employees_from_csv(filename)
-                    print(f"✅ Imported {imported} employees")
+                    print(f" Imported {imported} employees")
                 else:
-                    print("❌ File not found")
+                    print(" File not found")
             
             elif choice == "9":
                 try:
@@ -248,18 +248,18 @@ def main():
                     employee = manager.get_employee(emp_id)
                     display_employee_details(employee)
                 except ValueError:
-                    print("❌ Please enter a valid Employee ID")
+                    print(" Please enter a valid Employee ID")
             
             else:
-                print("❌ Invalid choice. Please enter a number between 0-9.")
+                print("Invalid choice. Please enter a number between 0-9.")
             
             input("\nPress Enter to continue...")
             
         except KeyboardInterrupt:
-            print("\n\n👋 Application interrupted. Goodbye!")
+            print("\n\n Application interrupted. Goodbye!")
             break
         except Exception as e:
-            print(f"❌ An error occurred: {e}")
+            print(f" An error occurred: {e}")
             input("Press Enter to continue...")
 
 
