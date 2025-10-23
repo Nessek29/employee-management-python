@@ -42,23 +42,76 @@ def get_employee_input() -> Employee:
     print("\n ADD NEW EMPLOYEE")
     print("-" * 30)
     
-    name = input("Full Name: ").strip()
-    position = input("Position: ").strip()
-    department = input("Department: ").strip()
+    # Validate name (letters and spaces only, minimum 2 characters)
+    while True:
+        name = input("Full Name: ").strip()
+        if len(name) < 2:
+            print(" Name must be at least 2 characters long")
+            continue
+        # Check if name contains only letters and spaces
+        if not all(c.isalpha() or c.isspace() for c in name):
+            print(" Name can only contain letters and spaces")
+            continue
+        break
     
+    # Validate position
+    while True:
+        position = input("Position: ").strip()
+        if len(position) < 2:
+            print(" Position must be at least 2 characters long")
+            continue
+        break
+    
+    # Validate department
+    while True:
+        department = input("Department: ").strip()
+        if len(department) < 2:
+            print(" Department must be at least 2 characters long")
+            continue
+        break
+    
+    # Validate salary
     while True:
         try:
             salary = float(input("Salary: $"))
+            if salary < 0:
+                print(" Salary cannot be negative")
+                continue
             break
         except ValueError:
             print(" Please enter a valid salary amount")
     
-    hire_date = input("Hire Date (YYYY-MM-DD): ").strip()
-    if not hire_date:
-        hire_date = datetime.now().strftime("%Y-%m-%d")
+    # Validate hire date
+    while True:
+        hire_date = input("Hire Date (YYYY-MM-DD): ").strip()
+        if not hire_date:
+            hire_date = datetime.now().strftime("%Y-%m-%d")
+            break
+        try:
+            datetime.strptime(hire_date, "%Y-%m-%d")
+            break
+        except ValueError:
+            print(" Please enter date in YYYY-MM-DD format")
     
-    email = input("Email: ").strip()
-    phone = input("Phone: ").strip()
+    # Validate email format
+    while True:
+        email = input("Email: ").strip()
+        if not email:
+            break
+        if "@" not in email or "." not in email:
+            print(" Please enter a valid email format")
+            continue
+        break
+    
+    # Validate phone (optional but if provided, should be reasonable)
+    while True:
+        phone = input("Phone: ").strip()
+        if not phone:
+            break
+        if len(phone) < 10:
+            print(" Phone number seems too short")
+            continue
+        break
     
     return Employee(
         name=name,
