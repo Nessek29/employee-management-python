@@ -1,320 +1,224 @@
 #!/usr/bin/env python3
-"""
-Employee Management System - Main Application
-A comprehensive CLI application for managing employees
-"""
+"""Employee Management System: the menu, the questions and the tables."""
 
-import os
+import argparse
 import sys
-from datetime import datetime
-from src.employee import Employee, EmployeeManager
+from dataclasses import replace
+
+from src.employee import CLEANERS, DEFAULT_DB, Employee, EmployeeError, EmployeeManager
+
+LABELS = {
+    "name": "Full name",
+    "position": "Position",
+    "department": "Department",
+    "salary": "Salary",
+    "hire_date": "Hire date (YYYY-MM-DD, empty for today)",
+    "email": "Email (optional)",
+    "phone": "Phone (optional)",
+}
+
+SAMPLES = [
+    ("John Smith", "Software Developer", "IT", 75000, "2023-01-15", "john.smith@example.com", "555-555-0101"),
+    ("Sarah Johnson", "Project Manager", "IT", 85000, "2022-03-20", "sarah.johnson@example.com", "555-555-0102"),
+    ("Mike Wilson", "HR Manager", "Human Resources", 70000, "2021-06-10", "mike.wilson@example.com", "555-555-0103"),
+    ("Lisa Brown", "Accountant", "Finance", 65000, "2023-02-01", "lisa.brown@example.com", "555-555-0104"),
+    ("David Lee", "Software Developer", "IT", 78000, "2022-11-15", "david.lee@example.com", "555-555-0105"),
+]
 
 
-def print_header():
-    """Print application header"""
-    print("=" * 60)
-    print(" EMPLOYEE MANAGEMENT SYSTEM")
-    print("=" * 60)
-    print("A comprehensive employee management solution")
-    print("Built with Python and SQLite")
-    print("=" * 60)
+# Asking questions
 
-
-def print_menu():
-    """Print main menu options"""
-    print("\n MAIN MENU")
-    print("-" * 30)
-    print("1.  Add New Employee")
-    print("2.  View All Employees")
-    print("3.  Search Employees")
-    print("4.  Update Employee")
-    print("5.  Delete Employee")
-    print("6.  Department Statistics")
-    print("7.  Export to CSV")
-    print("8.  Import from CSV")
-    print("9.  View Employee Details")
-    print("0.  Exit")
-    print("-" * 30)
-
-
-def get_employee_input() -> Employee:
-    """Get employee information from user input"""
-    print("\n ADD NEW EMPLOYEE")
-    print("-" * 30)
-    
-    # Validate name (letters and spaces only, minimum 2 characters)
-    while True:
-        name = input("Full Name: ").strip()
-        if len(name) < 2:
-            print(" Name must be at least 2 characters long")
-            continue
-        # Check if name contains only letters and spaces
-        if not all(c.isalpha() or c.isspace() for c in name):
-            print(" Name can only contain letters and spaces")
-            continue
-        break
-    
-    # Validate position
-    while True:
-        position = input("Position: ").strip()
-        if len(position) < 2:
-            print(" Position must be at least 2 characters long")
-            continue
-        break
-    
-    # Validate department
-    while True:
-        department = input("Department: ").strip()
-        if len(department) < 2:
-            print(" Department must be at least 2 characters long")
-            continue
-        break
-    
-    # Validate salary
+def ask(column: str) -> str:
+    """Ask until the answer is valid."""
     while True:
         try:
-            salary = float(input("Salary: $"))
-            if salary < 0:
-                print(" Salary cannot be negative")
-                continue
-            break
-        except ValueError:
-            print(" Please enter a valid salary amount")
-    
-    # Validate hire date
+            return CLEANERS[column](input(f"{LABELS[column]}: "))
+        except EmployeeError as error:
+            print(f"  {error}")
+
+
+def ask_change(column: str, current):
+    """Ask for a new value. Enter keeps the current one, and "-" clears an optional one."""
+    optional = column in ("email", "phone")
+    hint = ' ("-" to clear)' if optional and current else ""
+    label = LABELS[column].split(" (")[0]
     while True:
-        hire_date = input("Hire Date (YYYY-MM-DD): ").strip()
-        if not hire_date:
-            hire_date = datetime.now().strftime("%Y-%m-%d")
-            break
+        answer = input(f"{label} [{current}]{hint}: ").strip()
+        if not answer:
+            return current
+        if optional and answer == "-":
+            return ""
         try:
-            datetime.strptime(hire_date, "%Y-%m-%d")
-            break
-        except ValueError:
-            print(" Please enter date in YYYY-MM-DD format")
-    
-    # Validate email format
-    while True:
-        email = input("Email: ").strip()
-        if not email:
-            break
-        if "@" not in email or "." not in email:
-            print(" Please enter a valid email format")
-            continue
-        break
-    
-    # Validate phone (optional but if provided, should be reasonable)
-    while True:
-        phone = input("Phone: ").strip()
-        if not phone:
-            break
-        if len(phone) < 10:
-            print(" Phone number seems too short")
-            continue
-        break
-    
-    return Employee(
-        name=name,
-        position=position,
-        department=department,
-        salary=salary,
-        hire_date=hire_date,
-        email=email,
-        phone=phone
-    )
+            return CLEANERS[column](answer)
+        except EmployeeError as error:
+            print(f"  {error}")
 
 
-def display_employees(employees: list):
-    """Display list of employees in a formatted table"""
-    if not employees:
-        print(" No employees found")
-        return
-    
-    print(f"\n EMPLOYEES ({len(employees)} found)")
-    print("-" * 100)
-    print(f"{'ID':<5} {'Name':<20} {'Position':<15} {'Department':<15} {'Salary':<10} {'Hire Date':<12}")
-    print("-" * 100)
-    
-    for emp in employees:
-        print(f"{emp.employee_id:<5} {emp.name:<20} {emp.position:<15} {emp.department:<15} ${emp.salary:<9.2f} {emp.hire_date:<12}")
-
-
-def display_employee_details(employee: Employee):
-    """Display detailed employee information"""
+def ask_employee(manager: EmployeeManager) -> Employee:
+    answer = input("Employee ID: ").strip()
+    employee = manager.get(int(answer)) if answer.isascii() and answer.isdigit() and len(answer) < 19 else None
     if not employee:
-        print(" Employee not found")
+        raise EmployeeError(f"There is no employee with ID {answer or '(empty)'}")
+    return employee
+
+
+# Showing results
+
+def show_table(headings, rows, right=()):
+    """Print a table with columns wide enough for their contents."""
+    rows = [[str(cell) for cell in row] for row in rows]
+    widths = [max(len(row[i]) for row in [headings, *rows]) for i in range(len(headings))]
+    for number, row in enumerate([headings, *rows]):
+        cells = [cell.rjust(width) if i in right else cell.ljust(width)
+                 for i, (cell, width) in enumerate(zip(row, widths))]
+        print("  ".join(cells).rstrip())
+        if number == 0:
+            print("  ".join("-" * width for width in widths))
+
+
+def show_employees(employees):
+    if not employees:
+        print("No employees found")
         return
-    
-    print(f"\n EMPLOYEE DETAILS")
-    print("-" * 40)
-    print(f"ID: {employee.employee_id}")
-    print(f"Name: {employee.name}")
-    print(f"Position: {employee.position}")
+    show_table(["ID", "Name", "Position", "Department", "Salary", "Hired"],
+               [[e.employee_id, e.name, e.position, e.department, f"${e.salary:,.2f}", e.hire_date]
+                for e in employees], right=(0, 4))
+
+
+def show_details(employee: Employee):
+    print(f"\nID:         {employee.employee_id}")
+    print(f"Name:       {employee.name}")
+    print(f"Position:   {employee.position}")
     print(f"Department: {employee.department}")
-    print(f"Salary: ${employee.salary:,.2f}")
-    print(f"Hire Date: {employee.hire_date}")
-    print(f"Email: {employee.email}")
-    print(f"Phone: {employee.phone}")
+    print(f"Salary:     ${employee.salary:,.2f}")
+    print(f"Hired:      {employee.hire_date}")
+    print(f"Email:      {employee.email or '-'}")
+    print(f"Phone:      {employee.phone or '-'}")
 
 
-def display_department_statistics(stats: dict):
-    """Display department statistics"""
+# Menu choices
+
+def add(manager):
+    employee = Employee(**{column: ask(column) for column in CLEANERS})
+    print(f"Added {employee.name} with ID {manager.add(employee)}")
+
+
+def view_all(manager):
+    show_employees(manager.all())
+
+
+def search(manager):
+    term = input("Search for a name, position or department: ").strip()
+    if not term:
+        raise EmployeeError("Please type something to search for")
+    show_employees(manager.search(term))
+
+
+def details(manager):
+    show_details(ask_employee(manager))
+
+
+def update(manager):
+    employee = ask_employee(manager)
+    print("Press Enter to keep a value.")
+    changes = {column: ask_change(column, getattr(employee, column)) for column in CLEANERS}
+    manager.update(replace(employee, **changes))
+    print("Saved")
+
+
+def delete(manager):
+    employee = ask_employee(manager)
+    show_details(employee)
+    if input("\nDelete this employee? (yes/no): ").strip().lower() in ("yes", "y"):
+        manager.delete(employee.employee_id)
+        print(f"Deleted {employee.name}")
+    else:
+        print("Nothing was deleted")
+
+
+def statistics(manager):
+    stats = manager.department_statistics()
     if not stats:
-        print(" No department statistics available")
+        print("No employees yet")
         return
-    
-    print(f"\nDEPARTMENT STATISTICS")
-    print("-" * 80)
-    print(f"{'Department':<20} {'Employees':<10} {'Avg Salary':<12} {'Min Salary':<12} {'Max Salary':<12}")
-    print("-" * 80)
-    
-    for dept, data in stats.items():
-        print(f"{dept:<20} {data['employee_count']:<10} ${data['avg_salary']:<11.2f} ${data['min_salary']:<11.2f} ${data['max_salary']:<11.2f}")
+    show_table(["Department", "Employees", "Average", "Lowest", "Highest"],
+               [[s["department"], s["employees"],
+                 *(f"${s[key]:,.2f}" for key in ("average", "lowest", "highest"))] for s in stats],
+               right=(1, 2, 3, 4))
+
+
+def export_csv(manager):
+    filename = input("File name [employees_export.csv]: ").strip() or "employees_export.csv"
+    print(f"Exported {manager.export_csv(filename)} employees to {filename}")
+
+
+def import_csv(manager):
+    filename = input("CSV file to import: ").strip()
+    if not filename:
+        raise EmployeeError("Please type a file name")
+    added, problems = manager.import_csv(filename)
+    print(f"Added {added} employees")
+    if problems:
+        print(f"Skipped {len(problems)}:")
+        for problem in problems:
+            print(f"  {problem}")
+
+
+def add_samples(manager):
+    added = 0
+    for sample in SAMPLES:
+        try:
+            manager.add(Employee(**dict(zip(CLEANERS, sample))))
+            added += 1
+        except EmployeeError:
+            pass  # this sample is already there
+    print(f"Added {added} sample employees")
+
+
+MENU = {
+    "1": ("Add an employee", add),
+    "2": ("View all employees", view_all),
+    "3": ("Search", search),
+    "4": ("View details", details),
+    "5": ("Update an employee", update),
+    "6": ("Delete an employee", delete),
+    "7": ("Department statistics", statistics),
+    "8": ("Export to CSV", export_csv),
+    "9": ("Import from CSV", import_csv),
+    "s": ("Add sample employees", add_samples),
+}
+
+
+def run(manager):
+    print("EMPLOYEE MANAGEMENT SYSTEM")
+    while True:
+        print()
+        for key, (label, _) in MENU.items():
+            print(f"{key}. {label}")
+        print("0. Exit")
+
+        choice = input("\nChoose: ").strip().lower()
+        if choice == "0":
+            return
+        if choice not in MENU:
+            print("Please choose something from the menu")
+            continue
+        print()
+        try:
+            MENU[choice][1](manager)
+        except EmployeeError as error:
+            print(error)
 
 
 def main():
-    """Main application function"""
-    print_header()
-    
-    # Initialize employee manager
-    manager = EmployeeManager()
-    
-    # Add some sample data if database is empty
-    if not manager.get_all_employees():
-        print("Adding sample employees...")
-        sample_employees = [
-            Employee("John Smith", "Software Developer", "IT", 75000, "2023-01-15", "john.smith@company.com", "555-0101"),
-            Employee("Sarah Johnson", "Project Manager", "IT", 85000, "2022-03-20", "sarah.johnson@company.com", "555-0102"),
-            Employee("Mike Wilson", "HR Manager", "Human Resources", 70000, "2021-06-10", "mike.wilson@company.com", "555-0103"),
-            Employee("Lisa Brown", "Accountant", "Finance", 65000, "2023-02-01", "lisa.brown@company.com", "555-0104"),
-            Employee("David Lee", "Software Developer", "IT", 78000, "2022-11-15", "david.lee@company.com", "555-0105")
-        ]
-        
-        for emp in sample_employees:
-            manager.add_employee(emp)
-    
-    while True:
-        print_menu()
-        
-        try:
-            choice = input("\nEnter your choice (0-9): ").strip()
-            
-            if choice == "0":
-                print("\n Thank you for using Employee Management System!")
-                print("Goodbye! ")
-                break
-            
-            elif choice == "1":
-                employee = get_employee_input()
-                manager.add_employee(employee)
-            
-            elif choice == "2":
-                employees = manager.get_all_employees()
-                display_employees(employees)
-            
-            elif choice == "3":
-                search_term = input("Enter search term (name, position, or department): ").strip()
-                if search_term:
-                    employees = manager.search_employees(search_term)
-                    display_employees(employees)
-                else:
-                    print(" Please enter a search term")
-            
-            elif choice == "4":
-                try:
-                    emp_id = int(input("Enter Employee ID to update: "))
-                    employee = manager.get_employee(emp_id)
-                    if employee:
-                        display_employee_details(employee)
-                        print("\nEnter new information (press Enter to keep current value):")
-                        
-                        new_name = input(f"Name [{employee.name}]: ").strip() or employee.name
-                        new_position = input(f"Position [{employee.position}]: ").strip() or employee.position
-                        new_department = input(f"Department [{employee.department}]: ").strip() or employee.department
-                        
-                        while True:
-                            try:
-                                new_salary = input(f"Salary [${employee.salary}]: ").strip()
-                                new_salary = float(new_salary) if new_salary else employee.salary
-                                break
-                            except ValueError:
-                                print(" Please enter a valid salary")
-                        
-                        new_hire_date = input(f"Hire Date [{employee.hire_date}]: ").strip() or employee.hire_date
-                        new_email = input(f"Email [{employee.email}]: ").strip() or employee.email
-                        new_phone = input(f"Phone [{employee.phone}]: ").strip() or employee.phone
-                        
-                        updated_employee = Employee(
-                            employee_id=employee.employee_id,
-                            name=new_name,
-                            position=new_position,
-                            department=new_department,
-                            salary=new_salary,
-                            hire_date=new_hire_date,
-                            email=new_email,
-                            phone=new_phone
-                        )
-                        
-                        manager.update_employee(updated_employee)
-                    else:
-                        print(" Employee not found")
-                except ValueError:
-                    print(" Please enter a valid Employee ID")
-            
-            elif choice == "5":
-                try:
-                    emp_id = int(input("Enter Employee ID to delete: "))
-                    employee = manager.get_employee(emp_id)
-                    if employee:
-                        display_employee_details(employee)
-                        confirm = input("\n  Are you sure you want to delete this employee? (yes/no): ").strip().lower()
-                        if confirm == "yes":
-                            manager.delete_employee(emp_id)
-                        else:
-                            print(" Deletion cancelled")
-                    else:
-                        print(" Employee not found")
-                except ValueError:
-                    print(" Please enter a valid Employee ID")
-            
-            elif choice == "6":
-                stats = manager.get_department_statistics()
-                display_department_statistics(stats)
-            
-            elif choice == "7":
-                filename = input("Enter filename for export (default: employees_export.csv): ").strip()
-                if not filename:
-                    filename = "data/employees_export.csv"
-                manager.export_employees_to_csv(filename)
-            
-            elif choice == "8":
-                filename = input("Enter CSV filename to import: ").strip()
-                if filename and os.path.exists(filename):
-                    imported = manager.import_employees_from_csv(filename)
-                    print(f" Imported {imported} employees")
-                else:
-                    print(" File not found")
-            
-            elif choice == "9":
-                try:
-                    emp_id = int(input("Enter Employee ID: "))
-                    employee = manager.get_employee(emp_id)
-                    display_employee_details(employee)
-                except ValueError:
-                    print(" Please enter a valid Employee ID")
-            
-            else:
-                print("Invalid choice. Please enter a number between 0-9.")
-            
-            input("\nPress Enter to continue...")
-            
-        except KeyboardInterrupt:
-            print("\n\n Application interrupted. Goodbye!")
-            break
-        except Exception as e:
-            print(f" An error occurred: {e}")
-            input("Press Enter to continue...")
+    parser = argparse.ArgumentParser(description="Manage employee records.")
+    parser.add_argument("--db", default=DEFAULT_DB, help="database file to use (default: %(default)s)")
+    try:
+        run(EmployeeManager(parser.parse_args().db))
+    except (KeyboardInterrupt, EOFError):
+        print()
+    print("Goodbye!")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
